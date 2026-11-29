@@ -21,7 +21,7 @@ class LinearSWE:
 
 class NonlinearSWE:
     def __init__(self, g, grid, Omega):
-        self.g, self.D = g, grid
+        self.g, self.grid = g, grid
         self.f = 2*Omega*grid.x[2] / grid.R
 
     def flux(self, q):
@@ -30,7 +30,7 @@ class NonlinearSWE:
         F = np.zeros((3,) + q.shape)
         for j in range(3):
             F[j, 0] = m[j]
-            F[j, 1] = m * u[j]
+            F[j, 1:] = m * u[j]
             F[j, 1 + j] += 0.5*self.g * h**2
         return F
 
