@@ -1,5 +1,5 @@
 import numpy as np
-from .geo import SphereGrid, cross_prod
+from .geo import SphereGrid, cross_prod, dot_prod
 
 class LinearSWE:
     def __init__(self, g, D):
@@ -68,6 +68,8 @@ class DG:
     def rhs(self, q):
         g = self.grid
         qM, qP = g.trace(q)
+        # Walls (complete rebound): qP = qM there, mirror the normal momentum m+ = m- - 2(m-.n)n
+        qP[1:] -= 2 * g.wall * dot_prod(g.n_hat, qM[1:]) * g.n_hat
         FnM, FnP = self.normal_flux(qM), self.normal_flux(qP)
 
         #FLUX

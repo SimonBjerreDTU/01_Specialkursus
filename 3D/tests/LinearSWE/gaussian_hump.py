@@ -10,8 +10,10 @@ from swe_sphere.dg import DG, LinearSWE
 
 R, g, D = 6.371e6, 9.81, 4000.0
 A, sigma = 10.0, 800e3
-N = 4
+Ns = range(2, 9)
+#N = 4
 nIs = range(2, 7)
+nI = 4
 n_frames = 100
 c = np.sqrt(g * D)
 T = 50*3600
@@ -50,10 +52,10 @@ print(f"c = {c:.1f} m/s, T = {T/3600:.2f} h, last coefficient |a_L| = {abs(a[-1]
 
 # --- p-convergence at t = T ---
 errs = []
-for nI in nIs:
+for N_test in Ns:
     start_time = time.time()
-    print(f"Starting nI={nI}")
-    grid = SphereGrid(nI, N, R)
+    print(f"Starting N={N_test}")
+    grid = SphereGrid(nI, N_test, R)
     solver = DG(grid, LinearSWE(g, D))
     mu = np.tensordot(centre, grid.x, axes=1) / R
     q = np.zeros((4, grid.K, grid.Nq, grid.Nq))
@@ -61,7 +63,7 @@ for nI in nIs:
     q = solver.run(q, T)
     errs.append(np.abs(q[0] - exact(mu, T)).max())
     end_time = time.time()
-    print(f"nI={nI}  max err at T = {errs[-1]:.2e} m")
+    print(f"N={N_test}  max err at T = {errs[-1]:.2e} m")
     print(f"Compute time: {end_time-start_time:.3f}")
 
 # --- propagation run for N = N_plot, saving the 3D field at every frame ---
@@ -80,12 +82,12 @@ for nI in nIs:
 # zeta_ex = np.array([exact(mu, t) for t in times])      # (n_frames+1, K, Nq, Nq)
 
 # Save results. Load with: np.load("gaussian_hump.npy", allow_pickle=True).item()
-np.save(Path(__file__).with_name("gaussian_hump_Hconvergence.npy"), {
+np.save(Path(__file__).with_name("gaussian_hump_Pconvergence.npy"), {
     "R": R, "g": g, "D": D, "A": A, "sigma": sigma, "c": c, "T": T,
     # p-convergence at t = T
-    "nI": np.array(nIs), "err_max": np.array(errs),
+    "nI": nI, "err_max": np.array(errs),
     # propagation run for N = N_plot
-    "N": N, "K": grid.K, #"times": times,
+    "Ns": np.array(Ns), "K": grid.K, #"times": times,
     "x": grid.x,                 # (3, K, Nq, Nq) node coordinates [m]
     "EToV": grid.mesh.EToV, "VX": grid.mesh.VX,
     #"zeta_num": zeta_num,        # (n_frames+1, K, Nq, Nq) DG solution [m]

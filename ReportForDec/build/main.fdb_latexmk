@@ -1,13 +1,13 @@
 # Fdb version 4
-["biber build/main"] 1795627441.18231 "build/main.bcf" "build/main.bbl" "build/main" 1795627459.42309 0
-  "bibliography.bib" 1795028283 2138 2dd82342fbbf3ee29e2c8df7227918d8 ""
-  "build/main.bcf" 1795627458 111332 1c7c429af5a1cac7df1dd4ee113ffcaa "pdflatex"
+["biber build/main"] 1795960607.75495 "build/main.bcf" "build/main.bbl" "build/main" 1795960631.7769 0
+  "bibliography.bib" 1795960606 2429 62cc69c57cf76d5f53fdaaef2ecb53a3 ""
+  "build/main.bcf" 1795960631 111332 1c7c429af5a1cac7df1dd4ee113ffcaa "pdflatex"
   (generated)
   "build/main.bbl"
   "build/main.blg"
   (rewritten before read)
-["pdflatex"] 1795627452.91151 "c:/Users/simon/OneDrive - Danmarks Tekniske Universitet/Skrivebord/Kandidat/01_Specialkursus/ReportForDec/main.tex" "build/main.pdf" "main" 1795627459.42503 0
-  "AmbientSphere.tex" 1795627423 12027 95e176e6a4a55885b229a91c8a6978cb ""
+["pdflatex"] 1795960625.28399 "c:/Users/simon/OneDrive - Danmarks Tekniske Universitet/Skrivebord/Kandidat/01_Specialkursus/ReportForDec/main.tex" "build/main.pdf" "main" 1795960631.77955 0
+  "AmbientSphere.tex" 1795959858 12027 1232d49b56f175ddf0e1c06189af7992 ""
   "C:/Users/simon/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1793737651 80909 eab91d9745dd2edfd62a31d53cd5fe15 ""
   "C:/Users/simon/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1000.pk" 1793737687 11548 cd4ac5d32bd0278855dd4db4ed765a72 ""
   "C:/Users/simon/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1793737529 13333468 bc008f1eb627a5ff540f536760a0154e ""
@@ -159,10 +159,10 @@
   "Future.tex" 1794842002 33 46740757a0f4abe9a69e6f66152baba9 ""
   "Mesh.tex" 1795020723 5441 bf24da9467ad8a608d625ddb4c30c6ee ""
   "Results.tex" 1795019540 2621 6157c630fcaa656541bf3482dcd28af1 ""
-  "build/main.aux" 1795627458 14793 06301ee55da3bc4af57a1bdff5ce2d92 "pdflatex"
-  "build/main.bbl" 1795627446 10172 6f65e59d72798c871a1e00c4640f0f3b "biber build/main"
-  "build/main.run.xml" 1795627458 2307 fa280d158a7733084a6a66e2106e4193 "pdflatex"
-  "build/main.toc" 1795627458 3280 81d321173508314b7d37ec497e5a682b "pdflatex"
+  "build/main.aux" 1795960631 14882 3fdc3e115b1af5fc7047f04dfb4034fb "pdflatex"
+  "build/main.bbl" 1795960611 11548 9aeaf4b59306f8886511844b7068798b "biber build/main"
+  "build/main.run.xml" 1795960631 2307 fa280d158a7733084a6a66e2106e4193 "pdflatex"
+  "build/main.toc" 1795960631 3280 81d321173508314b7d37ec497e5a682b "pdflatex"
   "c:/Users/simon/OneDrive - Danmarks Tekniske Universitet/Skrivebord/Kandidat/01_Specialkursus/ReportForDec/main.tex" 1794842002 1322 5324096a72deb58ea4805d4c3a634047 ""
   "main.tex" 1794842002 1322 5324096a72deb58ea4805d4c3a634047 ""
   (generated)

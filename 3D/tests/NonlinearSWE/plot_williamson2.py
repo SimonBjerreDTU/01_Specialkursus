@@ -1,9 +1,12 @@
-# Made by Claude
 # Plots for williamson2.py: error measures vs time for each alpha, mass error,
 # the h error field at t = T, and p- and h-convergence at t = T.
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
+
+axisfont = 14
+titlefont = 18
+legendfont = 12
 
 here = Path(__file__).parent
 d = np.load(here / "williamson2.npy", allow_pickle=True).item()
@@ -21,11 +24,12 @@ for alpha in d["alphas"]:
     for ax, key in zip(axes, ["l1", "l2", "linf"]):
         ax.semilogy(t[1:], h[key][1:], label=label(alpha))
 for ax, name in zip(axes, [r"$l_1(h)$", r"$l_2(h)$", r"$l_\infty(h)$"]):
-    ax.set_title(name)
-    ax.set_xlabel("time [days]")
+    ax.set_title(name, fontsize=titlefont)
+    ax.set_xlabel("time [days]", fontsize=axisfont)
     ax.grid(True, which="both", alpha=0.3)
+axes[0].set_ylabel("Error", fontsize=axisfont)
 axes[0].legend()
-fig.suptitle(f"Williamson test 2, $n_I$={d['nI_hist']}, N={d['N_hist']}")
+fig.suptitle(f"Williamson test 2, $n_I$={d['nI_hist']}, N={d['N_hist']}", fontsize=titlefont)
 fig.tight_layout()
 fig.savefig(here / "Figures" / "williamson2_errors.png", dpi=150)
 
@@ -33,9 +37,9 @@ fig.savefig(here / "Figures" / "williamson2_errors.png", dpi=150)
 fig, ax = plt.subplots(figsize=(5.5, 4))
 for alpha in d["alphas"]:
     ax.semilogy(t[1:], np.abs(d["hist"][alpha]["mass"][1:]), label=label(alpha))
-ax.set_xlabel("time [days]")
-ax.set_ylabel("|normalised mass error|")
-ax.set_title(f"Mass error, $n_I$={d['nI_hist']}, N={d['N_hist']}")
+ax.set_xlabel("time [days]", fontsize=axisfont)
+ax.set_ylabel("|normalised mass error|", fontsize=axisfont)
+ax.set_title(f"Mass error, $n_I$={d['nI_hist']}, N={d['N_hist']}", fontsize=titlefont)
 ax.grid(True, which="both", alpha=0.3)
 ax.legend()
 fig.tight_layout()
@@ -51,14 +55,14 @@ for ax, alpha in zip(axes.ravel(), d["alphas"]):
     vmax = np.abs(err).max()
     sc = ax.scatter(lon, lat, c=err, s=4, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
     fig.colorbar(sc, ax=ax, label=r"$h - h_T$ [m]")
-    ax.set_title(label(alpha))
+    ax.set_title(label(alpha), fontsize=16)
     ax.set_xlim(-180, 180)
     ax.set_ylim(-90, 90)
 for ax in axes[1]:
-    ax.set_xlabel("longitude [deg]")
+    ax.set_xlabel("longitude [deg]", fontsize=axisfont)
 for ax in axes[:, 0]:
-    ax.set_ylabel("latitude [deg]")
-fig.suptitle(f"Height error at t = {T_days:.0f} days, $n_I$={d['nI_hist']}, N={d['N_hist']}")
+    ax.set_ylabel("latitude [deg]", fontsize=axisfont)
+fig.suptitle(f"Height error at t = {T_days:.0f} days, $n_I$={d['nI_hist']}, N={d['N_hist']}", fontsize=titlefont)
 fig.tight_layout()
 fig.savefig(here / "Figures" / "williamson2_error_field.png", dpi=150)
 
@@ -72,10 +76,9 @@ axp.semilogy(Ns, cp["linf"], "s-", label=r"$l_\infty(h)$")
 sigma = -np.polyfit(Ns, np.log(cp["l2"]), 1)[0] 
 p = -5
 axp.semilogy(Ns, np.exp(-sigma*(Ns-Ns[0])), "k--", lw=1, label=rf"$\mathcal{{O}}(e^{{-{sigma:.2f}N}})$")
-axp.set_xlabel("polynomial order $N$")
-axp.set_ylabel(f"error at t = {T_days:.0f} days")
-axp.set_title(rf"p-convergence, $n_I$={d['nI_conv']}, $\alpha=\pi/4$")
-
+axp.set_xlabel("polynomial order $N$", fontsize=axisfont)
+axp.set_ylabel(f"error at t = {T_days:.0f} days", fontsize=axisfont)
+axp.set_title(rf"p-convergence, $n_I$={d['nI_conv']}, $\alpha=\pi/4$", fontsize=titlefont)
 
 R = 6371
 hK = R*np.sqrt(4*np.pi/ch["K"])
@@ -83,16 +86,11 @@ axh.loglog(hK, ch["l2"], "o-", label=r"$l_2(h)$")
 axh.loglog(hK, ch["linf"], "s-", label=r"$l_\infty(h)$")
 h = d["N_conv"] + 1
 axh.loglog(hK, ch["l2"][0] * (hK / hK[0])**h, "k--", lw=1, label=rf"$\mathcal{{O}}(h^{{{h}}})$")
-axh.set_xlabel(r"Element size $\Delta x = R\sqrt{4\pi/K}$ [km]")
-axh.set_title(rf"h-convergence, N={d['N_conv']}, $\alpha=\pi/4$")
+axh.set_xlabel(r"Element size $\Delta x = R\sqrt{4\pi/K}$ [km]", fontsize=axisfont)
+axh.set_title(rf"h-convergence, N={d['N_conv']}, $\alpha=\pi/4$", fontsize=titlefont)
 
 for ax in (axp, axh):
     ax.grid(True, which="both", alpha=0.3)
     ax.legend()
 fig.tight_layout()
 fig.savefig(here / "Figures" / "williamson2_convergence.png", dpi=150)
-
-# observed h-convergence rates between successive refinements
-rates = np.log(ch["l2"][1:] / ch["l2"][:-1]) / np.log(hK[1:] / hK[:-1])
-print("observed l2 h-rates:", np.round(rates, 2))
-plt.show()

@@ -1,9 +1,3 @@
-# Williamson et al. (1992) test case 2: global steady-state nonlinear geostrophic flow.
-# Solid-body rotation about an axis tilted by alpha, in exact balance with the height
-# field, so the exact solution at all times is the initial condition.
-#  Part 1: L1, L2 and L_inf and mass error is computed here
-#  Part 2: p-convergence at t = T (fixed nI).
-#  Part 3: h-convergence at t = T (fixed N).
 import sys
 import time
 from pathlib import Path

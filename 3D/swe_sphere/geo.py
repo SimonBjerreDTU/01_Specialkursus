@@ -1,7 +1,8 @@
 import numpy as np
 from scipy.sparse import csr_matrix
-from .lgl import LGL
-from .mesh import icosahedral_mesh, merge_points
+from scipy.spatial import cKDTree
+from .lgl import LGL, vandermonde
+from .mesh import Mesh, icosahedral_mesh, merge_points
 
 def cross_prod(a, b):
     return np.stack((
@@ -13,9 +14,10 @@ def dot_prod(a, b):
 
 class SphereGrid:
     def __init__(self, nI, N, R):
+        # nI: icosahedral refinement level, or a ready Mesh (e.g. ocean_mesh(path) with coastlines)
         self.nI, self.N, self.R = nI, N, R
         self.lgl = LGL(N)
-        self.mesh = icosahedral_mesh(nI)
+        self.mesh = nI if isinstance(nI, Mesh) else icosahedral_mesh(nI)
         self.K = self.mesh.K
         self.Nq = N + 1
         self.Np = self.Nq**2
@@ -67,6 +69,7 @@ class SphereGrid:
 
         EToE, EToF = self.mesh.EToE, self.mesh.EToF
         self.vmapExterior = EToE[..., None] * Np + local[EToF]
+        self.wall = (EToE == np.arange(K)[:, None])[..., None]   # (K, 4, 1): sides on a coastline
         g = np.stack([
             -self.geta[:, :, :, 0], #side 0: eta=-1
             self.gxi[:, :, N, :], #side 1: xi=1
@@ -126,3 +129,39 @@ class SphereGrid:
     def integrate(self, f):
         #lgl quadrature of nodal fields
         return np.sum(f*self.diag_mass, axis=(-3, -2, -1))
+
+    def interp_matrix(self, P):
+        # Sparse (M, K*Np) matrix evaluating nodal fields at the points P (M, 3)
+        # through the element polynomials: A @ f.ravel().
+        P = P / np.linalg.norm(P, axis=1, keepdims=True)
+        V = self.mesh.VX[self.mesh.EToV]                       # flat corners (K, 4, 3)
+        _, cand = cKDTree(V.mean(axis=1)).query(P, k=min(8, self.K))
+        M = len(P)
+        elem, xi, eta = -np.ones(M, int), np.zeros(M), np.zeros(M)
+        for c in cand.T:                                       # nearest elements first
+            todo = np.flatnonzero(elem < 0)
+            if todo.size == 0:
+                break
+            p, v = P[todo], V[c[todo]]
+            v1, v2, v3, v4 = (v[:, i] for i in range(4))
+            r, s = np.zeros(todo.size), np.zeros(todo.size)
+            t = np.sum(p * (v1 + v2 + v3 + v4) / 4, axis=1)
+            with np.errstate(all="ignore"):
+                for _ in range(20):                            # Newton on X(r, s) = t p
+                    rr, ss = r[:, None], s[:, None]
+                    X = ((1-rr)*(1-ss)*v1 + (1+rr)*(1-ss)*v2 + (1+rr)*(1+ss)*v3 + (1-rr)*(1+ss)*v4) / 4
+                    X_r = ((1-ss)*(v2-v1) + (1+ss)*(v3-v4)) / 4
+                    X_s = ((1-rr)*(v4-v1) + (1+rr)*(v3-v2)) / 4
+                    J = np.stack([X_r, X_s, -p], axis=2)
+                    d = np.linalg.solve(J, (t[:, None]*p - X)[..., None])[..., 0]
+                    r, s, t = r + d[:, 0], s + d[:, 1], t + d[:, 2]
+                ok = (np.abs(r) <= 1 + 1e-8) & (np.abs(s) <= 1 + 1e-8)
+            elem[todo[ok]], xi[todo[ok]], eta[todo[ok]] = c[todo][ok], r[ok], s[ok]
+        if np.any(elem < 0):
+            raise ValueError("interp_matrix: some points were not located")
+
+        L = lambda r: vandermonde(r, self.N) @ self.lgl.Vinv   # Lagrange basis (M, Nq)
+        W = (L(xi)[:, :, None] * L(eta)[:, None, :]).reshape(M, -1)
+        cols = elem[:, None] * self.Np + np.arange(self.Np)
+        rows = np.repeat(np.arange(M), self.Np)
+        return csr_matrix((W.ravel(), (rows, cols.ravel())), shape=(M, self.K * self.Np))

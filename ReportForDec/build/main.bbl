@@ -99,6 +99,35 @@
       \verb 10.1016/j.jcp.2018.02.008
       \endverb
     \endentry
+    \entry{williamson1992standard}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=cea776b01cd4a2ef5705d16bf851744f}{%
+           family={al.},
+           familyi={a\bibinitperiod},
+           given={DAVID\bibnamedelimb L.\bibnamedelimi WILLIAMSON},
+           giveni={D\bibinitperiod\bibinitdelim L\bibinitperiod\bibinitdelim W\bibinitperiod},
+           prefix={et},
+           prefixi={e\bibinitperiod}}}%
+      }
+      \strng{namehash}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{fullhash}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{fullhashraw}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{bibnamehash}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{authorbibnamehash}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{authornamehash}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{authorfullhash}{cea776b01cd4a2ef5705d16bf851744f}
+      \strng{authorfullhashraw}{cea776b01cd4a2ef5705d16bf851744f}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Computational Physics}
+      \field{title}{A Standard Test Set for Numerical Approximations to the Shallow Water Equations in Spherical Geometry}
+      \field{volume}{102}
+      \field{year}{1992}
+      \field{pages}{211\bibrangedash 224}
+      \range{pages}{14}
+    \endentry
     \entry{Note_Jayshree}{misc}{}{}
       \name{author}{1}{}{%
         {{hash=ab46a0595b8f8d3787f0729c5fd6620f}{%
@@ -238,7 +267,6 @@
       \range{pages}{27}
     \endentry
   \enddatalist
-  \missing{williamson1992standard}
 \endrefsection
 \endinput
 

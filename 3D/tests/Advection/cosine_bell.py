@@ -1,8 +1,4 @@
-# Made by Claude
 # Williamson et al. (1992) test case 1: cosine bell advected once around the sphere
-# by solid-body rotation about an axis tilted by alpha from the polar axis.
-#  Part 1: time histories of the error measures (82)-(89) for the four alphas.
-#  Part 2: p-convergence at t = T.
 import sys
 import time
 from pathlib import Path
@@ -23,9 +19,9 @@ x_c0 = np.array([0.0, -a, 0.0])
 alphas = [0.0, 0.05, np.pi / 2 - 0.05, np.pi / 2]
 nI_hist, N_hist = 4, 4
 n_frames = 96
-alpha_conv = 0.0
+alpha_conv = np.pi / 4
 nI_conv, Ns_conv = 4, range(2, 9)
-
+nIs, N_conv = range(2,7), 4
 
 def centre(alpha, t):
     # rotate x_c0 about e by the angle u0 t / a (Rodrigues)
@@ -96,6 +92,19 @@ for N in Ns_conv:
     print(f"N={N}  l2={mN['l2']:.2e}  linf={mN['linf']:.2e}  time {time.time() - start:.1f}s")
 conv = {k: np.array(v) for k, v in conv.items()}
 
+hconv = {"l2": [], "linf": []}
+for nI in nIs:
+    print(f"Starting with nI={nI}")
+    start = time.time()
+    grid, solver, q = setup(nI, N_conv, alpha_conv)
+    hT0 = q[0].copy()
+    q = solver.run(q, T)
+    mN = measures(grid, q[0], bell(grid.x, centre(alpha_conv, T)), hT0)
+    hconv["l2"].append(mN["l2"])
+    hconv["linf"].append(mN["linf"])
+    print(f"nI={nI}  l2={mN['l2']:.2e}  linf={mN['linf']:.2e}  time {time.time() - start:.1f}s")
+hconv = {k: np.array(v) for k, v in hconv.items()}
+
 
 grid_hist = SphereGrid(nI_hist, N_hist, a)
 np.save(Path(__file__).with_name("cosine_bell.npy"), {
@@ -103,5 +112,5 @@ np.save(Path(__file__).with_name("cosine_bell.npy"), {
     "alphas": np.array(alphas), "times": times, "hist": hist,
     "nI_hist": nI_hist, "N_hist": N_hist, "x": grid_hist.x,
     "EToV": grid_hist.mesh.EToV, "VX": grid_hist.mesh.VX,
-    "alpha_conv": alpha_conv, "nI_conv": nI_conv, "Ns_conv": np.array(Ns_conv), "conv": conv,
+    "alpha_conv": alpha_conv, "nI_conv": nI_conv, "Ns_conv": np.array(Ns_conv), "conv": conv, "nIs": np.array(nIs), "N_conv": N_conv, "hconv": hconv
 })

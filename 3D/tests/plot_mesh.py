@@ -1,5 +1,3 @@
-# Plot elements (curved edges) and LGL nodes of the SphereGrid on the sphere.
-# Only the hemisphere facing the camera is drawn (matplotlib 3D has no occlusion).
 import sys
 from pathlib import Path
 import numpy as np

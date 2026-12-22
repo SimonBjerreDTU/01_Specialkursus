@@ -1,5 +1,6 @@
 import numpy as np
-from scipy.spatial import ConvexHull, cKDTree 
+from scipy.spatial import ConvexHull, cKDTree
+from scipy.io import loadmat
 
 from dataclasses import dataclass
 
@@ -36,10 +37,11 @@ def icosahedron():
     return V, F
 
 def connectivity(EToV):
+    # Unmatched sides (coastlines) stay connected to themselves: EToE[e, f] = e, EToF[e, f] = f.
     K = EToV.shape[0]
     side_owner = {}
-    EToE = -np.ones((K, 4), dtype=np.int64)
-    EToF = -np.ones((K, 4), dtype=np.int64)
+    EToE = np.repeat(np.arange(K)[:, None], 4, axis=1)
+    EToF = np.tile(np.arange(4), (K, 1))
     for e in range(K):
         for f, (s0, s1) in enumerate(sideVertices):
             start, end = EToV[e, s0], EToV[e, s1]
@@ -58,9 +60,31 @@ def merge_points(P, tol):
     keep, index = np.unique(first, return_inverse=True)
     return P[keep], index
 
+def quad_mesh(tris):
+    # Split each counter-clockwise triangle (T, 3, 3) into three quads through its centroid.
+    quads = []
+    for A, B, C in tris:
+        a, b, c = 0.5 * (A + B), 0.5 * (B + C), 0.5 * (C + A)
+        Centroid = (A + B + C) / 3.0
+        quads += [(A, a, Centroid, c), (B, b, Centroid, a), (C, c, Centroid, b)]
+
+    P = np.array(quads).reshape(-1, 3)
+    P /= np.linalg.norm(P, axis=1, keepdims=True)
+    VX, index = merge_points(P, tol=1e-10)
+    EToV = index.reshape(-1, 4)
+
+    EToE, EToF = connectivity(EToV)
+    return Mesh(VX=VX, EToV=EToV, EToE=EToE, EToF=EToF)
+
+def ocean_mesh(path):
+    # Ocean-only icosphere (land triangles removed) from earth_ocean_mesh_gen*.mat:
+    # P (3, Nv) on the unit sphere, tri (T, 3) 1-based and counter-clockwise seen from outside.
+    d = loadmat(path)
+    return quad_mesh(d["P"].T[d["tri"].astype(np.int64) - 1])
+
 def icosahedral_mesh(nI):
     V, F = icosahedron()
-    quads = []
+    all_triangles = []
     for A, B, C in V[F]:
         def grid_point(a, b):
             return A + (a/nI) * (B - A) + (b/nI) * (C - A)
@@ -73,18 +97,7 @@ def icosahedral_mesh(nI):
                     triangles.append(
                         (grid_point(a + 1, b), grid_point(a + 1, b + 1), grid_point(a, b + 1))
                     )
-        for A, B, C in triangles:
-            a, b, c = 0.5 * (A + B), 0.5 * (B + C), 0.5 * (C + A)
-            Centroid = (A + B + C) / 3.0
-            quads += [(A, a, Centroid, c), (B, b, Centroid, a), (C, c, Centroid, b)]
+        all_triangles += triangles
 
-    P = np.array(quads).reshape(-1, 3)
-    P /= np.linalg.norm(P, axis=1, keepdims=True)
-    VX, index = merge_points(P, tol=1e-10)
-    EToV = index.reshape(-1, 4)
-
-    EToE, EToF = connectivity(EToV)
-    mesh = Mesh(VX=VX, EToV=EToV, EToE=EToE, EToF=EToF)
-
-    return mesh
+    return quad_mesh(np.array(all_triangles))
 
